@@ -20,3 +20,6 @@ create policy "anyone can read" on public.scores for select to anon using (true)
 drop policy if exists "anyone can insert" on public.scores;
 create policy "anyone can insert" on public.scores for insert to anon with check (true);
 -- update / delete 정책은 만들지 않는다 → anon 은 수정·삭제 불가
+
+-- 새 프로젝트는 표를 자동으로 공개하지 않는다 → 조회·등록 권한만 직접 준다
+grant select, insert on public.scores to anon;
