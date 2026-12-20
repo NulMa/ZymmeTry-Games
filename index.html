@@ -1,23 +1,121 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>신년 웹게임 프로토타입</title>
-<link rel="stylesheet" href="shared/base.css">
+<title>JymmeTry 게임즈 웹게임 시리즈</title>
+<meta name="description" content="JymmeTry 게임즈 웹게임 시리즈 — 브라우저에서 바로 하는 짧은 게임들">
+<meta property="og:title" content="JymmeTry 게임즈 웹게임 시리즈">
+<meta property="og:image" content="hub/p3.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Bodoni+Moda:ital,wght@1,500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-body{overflow:auto;padding:32px 20px}
-h1{margin-bottom:6px}p.sub{color:#99a;margin-bottom:24px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;max-width:1000px}
-a.card{display:block;padding:18px;border-radius:12px;background:#161b36;color:#eef;text-decoration:none;border:1px solid #2a3060}
-a.card:hover{border-color:#d9442b}
-a.card b{display:block;font-size:18px;margin-bottom:8px}
-a.card span{color:#aab;font-size:14px;line-height:1.5}
+/* 디자인 참고: nulma.github.io (짙은 남색 + 거친 입자 + 굵은 장체 영문 + 분홍→보라→하늘 기울임 세리프). 여기선 장식을 덜어 더 단출하게 */
+:root{
+  --bg:#09091c; --bg2:#11112c; --ink:#f4f3ff; --ink2:#c9c7e6; --mute:#8f8db3; --line:rgba(255,255,255,.12);
+  --pink:#ff4d8d; --cyan:#45ecff; --yellow:#ffe14d; --grad:linear-gradient(90deg,var(--pink),#8f6bff 50%,var(--cyan));
+  --disp:"Big Shoulders Display","Pretendard Variable",Pretendard,sans-serif; --serif:"Bodoni Moda",Georgia,serif;
+  --sans:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{min-height:100vh;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;padding:clamp(28px,6vw,72px) clamp(18px,5vw,56px) 48px;max-width:1240px;margin:0 auto}
+body::before{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;background:var(--noise);opacity:.07}
+a{color:inherit;text-decoration:none}
+
+header{margin-bottom:clamp(28px,5vw,48px)}
+.brand{font:800 13px/1 var(--disp);letter-spacing:.22em;color:var(--ink2);display:flex;align-items:center;gap:10px}
+.brand::before{content:"";width:22px;height:2px;background:var(--grad)}
+h1{margin-top:14px;line-height:.92;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .22em}
+h1 .out{font:800 clamp(44px,10vw,104px)/.92 var(--disp);letter-spacing:.01em;color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+h1 .it{font:italic 500 clamp(40px,9vw,92px)/1 var(--serif);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.sub{margin-top:16px;color:var(--ink2);font-size:clamp(14px,1.6vw,16px);word-break:keep-all}
+.sub b{color:var(--ink);font-weight:700}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(14px,2vw,22px)}
+.card{position:relative;display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s}
+.thumb{position:relative;aspect-ratio:4/5;overflow:hidden;background:#000}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.meta{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.no{font:800 13px/1 var(--disp);letter-spacing:.14em;color:var(--mute)}
+.chip{font:800 11px/1 var(--disp);letter-spacing:.14em;padding:5px 8px;border-radius:4px}
+.card h2{font-size:clamp(17px,1.9vw,19px);font-weight:700;letter-spacing:-.01em;word-break:keep-all}
+.card p{font-size:13.5px;line-height:1.55;color:var(--ink2);word-break:keep-all}
+
+/* 지금 할 수 있는 게임 */
+a.card.live .chip{background:var(--pink);color:#fff}
+a.card.live::after{content:"";position:absolute;inset:0;border-radius:14px;padding:1px;background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .25s;pointer-events:none}
+a.card.live:hover,a.card.live:focus-visible{transform:translateY(-4px)}
+a.card.live:hover::after,a.card.live:focus-visible::after{opacity:1}
+a.card.live:hover .thumb img{transform:scale(1.04)}
+.play{position:absolute;right:12px;bottom:12px;font:800 14px/1 var(--disp);letter-spacing:.12em;background:var(--ink);color:var(--bg);padding:9px 12px;border-radius:6px}
+
+/* 준비중: 흑백 + 노이즈 + 노랑·검정 사선 테이프 */
+.card.soon{cursor:not-allowed}
+.card.soon .thumb img{filter:grayscale(1) contrast(.95) brightness(.55)}
+.card.soon .thumb::before{content:"";position:absolute;inset:0;z-index:1;background:var(--noise);background-size:120px;opacity:.55;mix-blend-mode:overlay}
+.card.soon .chip{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.card.soon h2{color:var(--ink2)}
+.card.soon p{color:var(--mute)}
+.tape{position:absolute;z-index:2;left:-15%;right:-15%;height:40px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(-45deg,var(--yellow) 0 16px,#141414 16px 32px);box-shadow:0 6px 18px #0009}
+.tape.a{top:44%;transform:rotate(-9deg)}
+.tape.b{top:62%;height:16px;transform:rotate(6deg);opacity:.9}
+.tape span{background:#141414;color:var(--yellow);font:800 15px/1 var(--disp);letter-spacing:.2em;padding:8px 14px;white-space:nowrap}
+.tape span b{font:800 13px/1 var(--sans);letter-spacing:.04em;margin-right:8px}
+
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font:700 12px/1.4 var(--disp);letter-spacing:.16em;color:var(--mute)}
+footer a:hover{color:var(--ink)}
+@media (max-width:600px){   /* 휴대폰: 할 수 있는 게임은 한 줄 통째로, 준비중은 두 칸씩 */
+  .grid{grid-template-columns:1fr 1fr;gap:12px}
+  .card.live{grid-column:1/-1}
+  .card.live .thumb{aspect-ratio:4/4.2}
+  .card.soon .meta{padding:10px 12px 12px}
+  .card.soon p{display:none}
+  .card.soon h2{font-size:14.5px}
+  .tape{height:30px}.tape span{font-size:12px;padding:6px 9px}.tape span b{font-size:11px}.tape.b{height:11px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body>
-<h1>🎆 신년 웹게임 프로토타입</h1>
-<p class="sub">재미 검증용. 리소스는 박스, UI는 최소한만.</p>
-<div class="grid">
-<a class="card" href="p1-fireworks/"><b>1. 내가 그리는 불꽃놀이</b><span>그림을 그리면 그 모양대로 불꽃이 터진다. 그리기 에디터 → 결과 쇼.</span></a>
-<a class="card" href="https://nulma.github.io/hell-subway/"><b>2. 지옥철 사람 피하기</b><span>앞사람에 맞는 대사를 눌러 지나간다. 틀리면 찌그러진다. 3인칭 등 뒤 시점.</span></a>
-<a class="card" href="p3-photo/"><b>3. 삐끗하면 B컷</b><span>여자친구 인생샷 찍어주기. 옷 꾸미기 → 장소 3곳, 셔터 타이밍 하나로 승부. 결과 이미지 저장·링크 공유.</span></a>
-<a class="card" href="p4-money/"><b>4. 용돈은 넣어두세요ㅎ</b><span>목표 3택 → 친척 5명에게 사양/받기 → 5스테이지. 확률 공개 · 운빨 확률 표기 · 리더보드.</span></a>
-</div>
+<header>
+  <div class="brand">JYMMETRY GAMES</div>
+  <h1><span class="out">WEB GAME</span><span class="it">Series</span></h1>
+  <p class="sub"><b>JymmeTry 게임즈 웹게임 시리즈</b> · 설치 없이 브라우저에서 바로, 짧게 즐기는 게임들</p>
+</header>
+
+<main class="grid">
+  <a class="card live" href="https://nulma.github.io/bcut-shot/">
+    <div class="thumb"><img src="hub/p3.webp" alt="삐끗하면 B컷 플레이 화면" loading="lazy"><span class="play">PLAY →</span></div>
+    <div class="meta">
+      <div class="row"><span class="no">01</span><span class="chip">NOW PLAYING</span></div>
+      <h2>삐끗하면 B컷</h2>
+      <p>여자친구 인생샷 찍어 주기. 옷 고르고, 장소 고르고, 셔터 타이밍 하나로 승부.</p>
+    </div>
+  </a>
+  <div class="card soon" aria-disabled="true">
+    <div class="thumb"><img src="hub/p2.webp" alt="" loading="lazy"><div class="tape a"><span><b>준비중</b>COMING SOON</span></div><div class="tape b"></div></div>
+    <div class="meta">
+      <div class="row"><span class="no">02</span><span class="chip">SOON</span></div>
+      <h2>지옥철 출근길 뚫기</h2>
+      <p>앞사람에 맞는 대사를 골라 지나간다. 틀리면 찌그러진다.</p>
+    </div>
+  </div>
+  <div class="card soon" aria-disabled="true">
+    <div class="thumb"><img src="hub/p1.webp" alt="" loading="lazy"><div class="tape a"><span><b>준비중</b>COMING SOON</span></div><div class="tape b"></div></div>
+    <div class="meta">
+      <div class="row"><span class="no">03</span><span class="chip">SOON</span></div>
+      <h2>내가 그리는 불꽃놀이</h2>
+      <p>그림을 그리면 그 모양대로 불꽃이 터진다.</p>
+    </div>
+  </div>
+  <div class="card soon" aria-disabled="true">
+    <div class="thumb"><img src="hub/p4.webp" alt="" loading="lazy"><div class="tape a"><span><b>준비중</b>COMING SOON</span></div><div class="tape b"></div></div>
+    <div class="meta">
+      <div class="row"><span class="no">04</span><span class="chip">SOON</span></div>
+      <h2>용돈은 넣어두세요ㅎ</h2>
+      <p>친척 어른들의 세뱃돈, 사양할수록 커지지만 인내심엔 한계가 있다.</p>
+    </div>
+  </div>
+</main>
+
+<footer><span>© JYMMETRY GAMES</span><a href="https://nulma.github.io/">DEVELOPER ↗</a></footer>
 </body></html>
